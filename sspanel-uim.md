@@ -27,12 +27,12 @@ docker pull ghcr.io/justin-himself/sspanel-uim:latest
 
 ```bash
 docker run \
---name sspanel-uim \
---restart always \
---net=sspanel `#optional`\
--p 80:80 \
--v PATH/TO/YOUR/CONFIG/.config.php:/var/www/config/.config.php
--d ghcr.io/justin-himself/sspanel-uim:latest
+  --name sspanel-uim \
+  --restart always \
+  --net=sspanel `#optional`\
+  -p 80:80 \
+  -v PATH/TO/YOUR/CONFIG/.config.php:/var/www/config/.config.php \
+  -d ghcr.io/justin-himself/sspanel-uim:latest
 ```
 
 

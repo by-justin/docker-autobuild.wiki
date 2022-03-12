@@ -1,1 +1,1 @@
-Here's some instructions about the images I build.
+Please click on the sidebar for detailed instructions of every image.

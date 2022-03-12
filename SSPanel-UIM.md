@@ -16,7 +16,7 @@
 
 ### Description
 
-Build on official SSPanel-UIM, modified the dockerfile to let it run on multiple architectures.
+Build on official [SSPanel-UIM](https://github.com/Anankke/SSPanel-Uim), modified the dockerfile to let it run on multiple architectures.
 
 ### Usage
 

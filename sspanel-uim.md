@@ -16,7 +16,11 @@
 
 ### Description
 
-Build on official [SSPanel-UIM](https://github.com/Anankke/SSPanel-Uim), modified the dockerfile to let it run on multiple architectures.
+构建自 [SSPanel-UIM](https://github.com/Anankke/SSPanel-Uim), 添加了以下功能:
+  - 多架构支持
+  - 通过 Docker 环境变量来控制基础设置
+  - 自动初始化数据库
+
 
 ### Usage
 
@@ -31,7 +35,17 @@ docker run \
   --restart always \
   --net=sspanel `#optional`\
   -p 80:80 \
-  -v PATH/TO/YOUR/CONFIG/.config.php:/var/www/config/.config.php \
+  -v PATH/TO/WEBSITE:/var/www/html \
+  -e SSPANEL_KEY="PANEL_KEY"\
+  -e SSPANEL_BASEURL="https://www.example.com" \
+  -e SSPANEL_MUKEY="PANEL_MUKEY" \
+  -e SSPANEL_APPNAME="SSPanel-UIM" \
+  -e SSPANEL_DEBUG="0" `#optional`\
+  -e DB_HOST="db" \
+  -e DB_PORT="3306" \
+  -e DB_DATABASE="sspanel" `#optional`\
+  -e DB_USERNAME="root" `#optional`\
+  -e DB_PASSWORD="DB_PASSWORD" \
   -d ghcr.io/justin-himself/sspanel-uim:latest
 ```
 

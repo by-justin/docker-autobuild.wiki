@@ -103,14 +103,16 @@ DB_DATABASE="sspanel"
 DB_USERNAME="root"
 DB_PASSWORD="DB_PASSWORD"
 
+docker network create sspanel
+
 docker run \
-  --name sspaneldb
+  --name sspaneldb \
   --restart always \
   --net=sspanel \
   --hostname=sspaneldb \
   -v $PATH_TO_SITE/db:/var/lib/mysql \
   -e MARIADB_MYSQL_LOCALHOST_USER=$DB_USERNAME \
-  -e MARIADB_ROOT_PASSWORD=$DB_PASSWORD
+  -e MARIADB_ROOT_PASSWORD=$DB_PASSWORD \
   -d mariadb:latest
 
 docker run \

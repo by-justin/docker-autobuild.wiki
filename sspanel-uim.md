@@ -65,16 +65,16 @@ services:
         volumes:
             - ${PATH_TO_SITE}/web:/var/www/html
         environment:
-              - SSPANEL_KEY:${SSPANEL_KEY}
-              - SSPANEL_BASEURL:{SSPANEL_BASEURL}
-              - SSPANEL_MUKEY:${SSPANEL_MUKEY}
-              - SSPANEL_APPNAME:${SSPANEL_APPNAME}
-              - SSPANEL_DEBUG:${SSPANEL_DEBUG}
-              - DB_HOST:${DB_HOST}
-              - DB_PORT:${DB_PORT}
-              - DB_DATABASE:${DB_DATABASE}
-              - DB_USERNAME:${DB_USERNAME}
-              - DB_PASSWORD:${DB_PASSWORD}
+            SSPANEL_KEY: ${SSPANEL_KEY}
+            SSPANEL_BASEURL: ${SSPANEL_BASEURL}
+            SSPANEL_MUKEY: ${SSPANEL_MUKEY}
+            SSPANEL_APPNAME: ${SSPANEL_APPNAME}
+            SSPANEL_DEBUG: ${SSPANEL_DEBUG}
+            DB_HOST: ${DB_HOST}
+            DB_PORT: ${DB_PORT}
+            DB_DATABASE: ${DB_DATABASE}
+            DB_USERNAME: ${DB_USERNAME}
+            DB_PASSWORD: ${DB_PASSWORD}
 
     sspaneldb:
         image: mariadb:latest
@@ -85,11 +85,12 @@ services:
         volumes:
             - ${PATH_TO_SITE}/db:/var/lib/mysql
         environment:
-            - MARIADB_MYSQL_LOCALHOST_USER:${DB_USERNAME}
-            - MARIADB_ROOT_PASSWORD:${DB_PASSWORD}
+            MARIADB_MYSQL_LOCALHOST_USER: ${DB_USERNAME}
+            MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
 
 networks:
     sspanel:
+        
 ```
 
 > 通过命令行创建容器

@@ -18,7 +18,7 @@
 
 构建自 [SSPanel-UIM](https://github.com/Anankke/SSPanel-Uim), 添加了以下功能:
   - 多架构支持
-  - 通过 Docker 环境变量来控制基础设置
+  - 傻瓜化配置
   - 自动初始化数据库
 
 
@@ -29,43 +29,93 @@
 docker pull ghcr.io/justin-himself/sspanel-uim:latest
 ```
 
+> 通过 docker-compose 创建容器 (推荐)
+
+```yml
+version: '3'
+
+services:
+    sspanel:
+        image: ghcr.io/justin-himself/sspanel-uim:latest
+        container_name: sspanel
+        restart: always
+        ports:
+            - 80:80
+        volumes:
+            - ./config/.config.php:/var/www/config/.config.php
+    mariadb:
+        image: mariadb:latest
+        container_name: sspaneldb
+        restart: always
+        environment:
+          MYSQL_ROOT_PASSWORD: sspanel
+```
+
+> 通过命令行创建容器
+
 ```bash
+CONTAINER_NAME="sspanel"
+CONTAINER_NET="sspanel"
+PATH_TO_SITE="/var/sspanel"
+SSPANEL_KEY="PANEL_KEY"
+SSPANEL_BASEURL="https://www.example.com"
+SSPANEL_MUKEY="PANEL_MUKEY"
+SSPANEL_APPNAME="SSPanel-UIM" 
+SSPANEL_DEBUG="0"
+DB_HOST="db"
+DB_PORT="3306"
+DB_DATABASE="sspanel"
+DB_USERNAME="root"
+DB_PASSWORD="DB_PASSWORD"
+
 docker run \
-  --name sspanel-uim \
+  --name $CONTAINER_NAME"db"
   --restart always \
-  --net=sspanel `#optional`\
+  --net=$CONTAINER_NET \
+  --hostname="db" \
+  -v $PATH_TO_SITE/db:/var/lib/mysql \
+  -e MARIADB_MYSQL_LOCALHOST_USER=$DB_USERNAME \
+  -e MARIADB_ROOT_PASSWORD=$DB_PASSWORD
+  -d mariadb:latest
+
+docker run \
+  --name $CONTAINER_NAME \
+  --restart always \
+  --net=$CONTAINER_NET \
+  --hostname="sspanel" \
   -p 80:80 \
-  -v PATH/TO/WEBSITE:/var/www/html \
-  -e SSPANEL_KEY="PANEL_KEY"\
-  -e SSPANEL_BASEURL="https://www.example.com" \
-  -e SSPANEL_MUKEY="PANEL_MUKEY" \
-  -e SSPANEL_APPNAME="SSPanel-UIM"  \
-  -e SSPANEL_DEBUG="0" `#optional`\
-  -e DB_HOST="db" \
-  -e DB_PORT="3306" \
-  -e DB_DATABASE="sspanel" \
-  -e DB_USERNAME="root" `\
-  -e DB_PASSWORD="DB_PASSWORD" \
+  -v $PATH_TO_SITE/web:/var/www/html \
+  -e SSPANEL_KEY=$SSPANEL_KEY \
+  -e SSPANEL_BASEURL=$SSPANEL_BASEURL \
+  -e SSPANEL_MUKEY=$SSPANEL_MUKEY \
+  -e SSPANEL_APPNAME=$SSPANEL_APPNAME  \
+  -e SSPANEL_DEBUG=$SSPANEL_DEBUG \
+  -e DB_HOST=$DB_HOST \
+  -e DB_PORT=$DB_PORT \
+  -e DB_DATABASE=$DB_DATABASE \
+  -e DB_USERNAME=$DB_USERNAME \
+  -e DB_PASSWORD=$DB_PASSWORD \
   -d ghcr.io/justin-himself/sspanel-uim:latest
 ```
 
 ### Parameters
 
-| **Parameter**                                  | **Function**                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------ |
-| `--net=sspanel`                                | 可选, 建议将 SSPanel 和 MariaDB 放在同一网段以便相互通讯     |
-| `-p 80:80`                                     | 开放 80 网页端口接受外来连接                                 |
-| `-v PATH/TO/WEBSITE:/var/www/html`             | SSPanel 主程序以及静态资源将被放置在这个目录                 |
-| `-e SSPANEL_KEY="PANEL_KEY"`                   | 修改此字符串到一随机数值以保证网站安全                       |
-| `-e SSPANEL_BASEURL="https://www.example.com"` | 用于外部访问的网站域名                                       |
-| `-e SSPANEL_MUKEY="PANEL_MUKEY"`               | 用于校验魔改后端请求，可以随意修改，但请保持前后端一致，否则节点不能工作 |
-| `-e SSPANEL_APPNAME="SSPanel-UIM"`             | 站点名称, 默认为 `SSPanel-UIM`                               |
-| `-e SSPANEL_DEBUG="0"`                         | 可选, 默认为 0<br />生产环境请保持为 0                       |
-| `-e DB_HOST="db"`                              | 数据库地址                                                   |
-| `-e DB_PORT="3306"`                            | 数据库端口, 默认为 `3306`                                    |
-| `-e DB_DATABASE="sspanel" `                    | 数据库名称, 默认为 `sspanel`<br />建议修改以保证安全         |
-| `-e DB_USERNAME="root"`                        | 数据库用户名, 默认为 `root`                                  |
-| `-e DB_PASSWORD="DB_PASSWORD"`                 | 数据库密码       
+| **Parameter**   | **Function**                                                 |
+| --------------- | ------------------------------------------------------------ |
+| CONTAINER_NAME  | 容器名称                                                     |
+| CONTAINER_NET   | 容器虚拟子网名称                                             |
+| PATH_TO_SITE    | SSPanel 以及数据库存放路径                                   |
+| SSPANEL_KEY     | 修改此字符串到一随机数值以保证网站安全                       |
+| SSPANEL_BASEURL | 用于外部访问的网站域名                                       |
+| SSPANEL_MUKEY   | 用于校验魔改后端请求，可以随意修改，但请保持前后端一致，否则节点不能工作 |
+| SSPANEL_APPNAME | 站点名称, 默认为 `SSPanel-UIM`                               |
+| SSPANEL_DEBUG   | 可选, 默认为 0<br />生产环境请保持为 0                       |
+| DB_HOST         | 数据库地址                                                   |
+| DB_PORT         | 数据库端口, 默认为 `3306`                                    |
+| DB_DATABASE     | 数据库名称, 默认为 `sspanel`<br />建议修改以保证安全         |
+| DB_USERNAME     | 数据库用户名, 默认为 `root`                                  |
+| DB_PASSWORD     | 数据库密码                                                   |
+
 
 
 

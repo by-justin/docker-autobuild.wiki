@@ -31,31 +31,9 @@ docker pull ghcr.io/justin-himself/sspanel-uim:latest
 
 > 通过 docker-compose 创建容器 (推荐)
 
-```yml
-version: '3'
+```.env
+# .env
 
-services:
-    sspanel:
-        image: ghcr.io/justin-himself/sspanel-uim:latest
-        container_name: sspanel
-        restart: always
-        ports:
-            - 80:80
-        volumes:
-            - ./config/.config.php:/var/www/config/.config.php
-    mariadb:
-        image: mariadb:latest
-        container_name: sspaneldb
-        restart: always
-        environment:
-          MYSQL_ROOT_PASSWORD: sspanel
-```
-
-> 通过命令行创建容器
-
-```bash
-CONTAINER_NAME="sspanel"
-CONTAINER_NET="sspanel"
 PATH_TO_SITE="/var/sspanel"
 SSPANEL_KEY="PANEL_KEY"
 SSPANEL_BASEURL="https://www.example.com"
@@ -67,21 +45,78 @@ DB_PORT="3306"
 DB_DATABASE="sspanel"
 DB_USERNAME="root"
 DB_PASSWORD="DB_PASSWORD"
+```
+
+```yml
+# docker-compose.yml
+version: '3'
+
+services:
+
+    sspanel:
+        image: ghcr.io/justin-himself/sspanel-uim:latest
+        container_name: sspanel
+        restart: always
+        ports:
+            - 80:80
+        networks:
+            - sspanel
+        volumes:
+            - ${PATH_TO_SITE}/web:/var/www/html
+        environment:
+              - SSPANEL_KEY: ${SSPANEL_KEY}
+              - SSPANEL_BASEURL: ${SSPANEL_BASEURL}
+              - SSPANEL_MUKEY: ${SSPANEL_MUKEY}
+              - SSPANEL_APPNAME: ${SSPANEL_APPNAME}
+              - SSPANEL_DEBUG: ${SSPANEL_DEBUG}
+              - DB_HOST: ${DB_HOST}
+              - DB_PORT: ${DB_PORT}
+              - DB_DATABASE: ${DB_DATABASE}
+              - DB_USERNAME: ${DB_USERNAME}
+              - DB_PASSWORD: ${DB_PASSWORD}
+
+    sspaneldb:
+        image: mariadb:latest
+        container_name: sspaneldb
+        restart: always
+        networks:
+            - sspanel
+        volumes:
+            - ${PATH_TO_SITE}/db:/var/lib/mysql
+        environment:
+            - MARIADB_MYSQL_LOCALHOST_USER: ${DB_USERNAME}
+            - MARIADB_ROOT_PASSWORD: ${DB_PASSWORD}
+```
+
+> 通过命令行创建容器
+
+```bash
+PATH_TO_SITE="/var/sspanel"
+SSPANEL_KEY="PANEL_KEY"
+SSPANEL_BASEURL="https://www.example.com"
+SSPANEL_MUKEY="PANEL_MUKEY"
+SSPANEL_APPNAME="SSPanel-UIM" 
+SSPANEL_DEBUG="0"
+DB_HOST="sspaneldb"
+DB_PORT="3306"
+DB_DATABASE="sspanel"
+DB_USERNAME="root"
+DB_PASSWORD="DB_PASSWORD"
 
 docker run \
-  --name $CONTAINER_NAME"db"
+  --name sspaneldb
   --restart always \
-  --net=$CONTAINER_NET \
-  --hostname="db" \
+  --net=sspanel \
+  --hostname=sspaneldb \
   -v $PATH_TO_SITE/db:/var/lib/mysql \
   -e MARIADB_MYSQL_LOCALHOST_USER=$DB_USERNAME \
   -e MARIADB_ROOT_PASSWORD=$DB_PASSWORD
   -d mariadb:latest
 
 docker run \
-  --name $CONTAINER_NAME \
+  --name sspanel \
   --restart always \
-  --net=$CONTAINER_NET \
+  --net=sspanel \
   --hostname="sspanel" \
   -p 80:80 \
   -v $PATH_TO_SITE/web:/var/www/html \
@@ -102,8 +137,6 @@ docker run \
 
 | **Parameter**   | **Function**                                                 |
 | --------------- | ------------------------------------------------------------ |
-| CONTAINER_NAME  | 容器名称                                                     |
-| CONTAINER_NET   | 容器虚拟子网名称                                             |
 | PATH_TO_SITE    | SSPanel 以及数据库存放路径                                   |
 | SSPANEL_KEY     | 修改此字符串到一随机数值以保证网站安全                       |
 | SSPANEL_BASEURL | 用于外部访问的网站域名                                       |
